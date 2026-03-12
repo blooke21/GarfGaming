@@ -1,5 +1,8 @@
-import GameZone from "./components/GameZone"
 import React, { userState } from 'react'
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import GameZone from "./components/Garfdle"
+import AIGarf from "./components/AIGarf";
+import Nav from "./components/Nav";
 
 export default function App() {
   const storedDateString = localStorage.getItem("date");
@@ -41,9 +44,15 @@ export default function App() {
         </header>
 
         <main>
-        <div>
-          <GameZone />
-        </div>
+          <div>
+            <BrowserRouter>
+              <Nav />
+              <Routes>
+                <Route path="/twentyquestions" element={<AIGarf />} />
+                <Route path="/garfdle" element={<GameZone />} />
+              </Routes>
+            </BrowserRouter>
+          </div>
         </main>
 
         <footer></footer>
