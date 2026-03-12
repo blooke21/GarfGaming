@@ -72,3 +72,19 @@ input {
     height: 25px;
     margin: .5em;
 }
+
+.games {
+    display: flex;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+}
+
+.games li a{
+  text-decoration: none;
+}
+
+.comming-soon {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
