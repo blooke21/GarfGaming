@@ -1,0 +1,231 @@
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&display=swap');
+
+.garfdle-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 16px 120px;
+  gap: 24px;
+  min-height: calc(100vh - 64px);
+  font-family: 'Nunito', sans-serif;
+}
+
+.garfdle-header {
+  text-align: center;
+  padding: 32px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.garfdle-header-icon { font-size: 2.4rem; }
+.garfdle-header h1 {
+  font-family: 'Bangers', cursive;
+  font-size: clamp(2.8rem, 8vw, 4rem);
+  letter-spacing: 4px;
+  color: #f2811d;
+  margin: 0;
+  line-height: 1;
+  text-shadow: 2px 2px 0 #000;
+}
+.garfdle-subtitle {
+  font-size: 0.8rem;
+  color: #888;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.garfdle-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.garfdle-row {
+  display: flex;
+  gap: 6px;
+}
+
+.garfdle-row.shake {
+  animation: shake 0.5s ease;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  15%       { transform: translateX(-6px); }
+  30%       { transform: translateX(6px); }
+  45%       { transform: translateX(-5px); }
+  60%       { transform: translateX(5px); }
+  75%       { transform: translateX(-3px); }
+  90%       { transform: translateX(3px); }
+}
+
+.garfdle-tile {
+  width: clamp(52px, 12vw, 64px);
+  height: clamp(52px, 12vw, 64px);
+  border: 2px solid #2a2a2a;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bangers', cursive;
+  font-size: clamp(1.4rem, 4vw, 1.8rem);
+  letter-spacing: 1px;
+  color: #f0ece4;
+  background: #161616;
+  user-select: none;
+  transition: border-color 0.1s;
+  backface-visibility: hidden;
+}
+
+.garfdle-tile.filled {
+  border-color: #888;
+  animation: pop 0.1s ease;
+}
+@keyframes pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.garfdle-tile.flip {
+  animation: flip 0.5s ease forwards;
+  animation-delay: inherit;
+}
+@keyframes flip {
+  0%   { transform: rotateX(0deg); }
+  50%  { transform: rotateX(-90deg); }
+  100% { transform: rotateX(0deg); }
+}
+
+.garfdle-tile.correct {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #fff;
+}
+.garfdle-tile.present {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #111;
+}
+.garfdle-tile.absent {
+  background: #2a2a2a;
+  border-color: #2a2a2a;
+  color: #666;
+}
+
+.garfdle-taunt-overlay {
+  position: fixed;
+  top: var(--nav-h, 64px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 90;
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.garfdle-taunt {
+  background: #1e1e1e;
+  border: 2px solid #f2811d;
+  border-radius: 14px;
+  padding: 32px 36px;
+  text-align: center;
+  max-width: 380px;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.garfdle-taunt-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px 6px;
+  line-height: 1;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+.garfdle-taunt-close:hover { color: #f0ece4; background: none; }
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.garfdle-taunt-cat { font-size: 2.4rem; }
+.garfdle-taunt-word {
+  font-family: 'Bangers', cursive;
+  font-size: 1.3rem;
+  letter-spacing: 2px;
+  color: #f2811d;
+  margin: 0;
+}
+.garfdle-taunt-word strong {
+  color: #fff;
+}
+.garfdle-taunt p {
+  font-size: 0.95rem;
+  color: #f0ece4;
+  line-height: 1.6;
+  margin: 0;
+}
+.garfdle-taunt-small {
+  font-size: 0.78rem !important;
+  color: #888 !important;
+}
+
+.garfdle-keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+.garfdle-kb-row {
+  display: flex;
+  gap: 5px;
+}
+.garfdle-kb-key {
+  height: 52px;
+  min-width: 36px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-family: 'Bangers', cursive;
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+  color: #f0ece4;
+  background: #2a2a2a;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.08s;
+}
+.garfdle-kb-key.wide { min-width: 58px; font-size: 0.75rem; }
+.garfdle-kb-key:active { transform: scale(0.95); }
+
+.garfdle-kb-key.correct { background: #22c55e; color: #fff; }
+.garfdle-kb-key.present { background: #f59e0b; color: #111; }
+.garfdle-kb-key.absent  { background: #111; color: #444; }
+
+.garfdle-footnote {
+  font-size: 0.72rem;
+  color: #555;
+  letter-spacing: 0.5px;
+  font-style: italic;
+}
+
+@media (max-width: 400px) {
+  .garfdle-kb-key { min-width: 30px; height: 46px; font-size: 0.9rem; }
+  .garfdle-kb-key.wide { min-width: 46px; }
+}

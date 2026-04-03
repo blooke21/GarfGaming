@@ -1,14 +1,40 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 export default function Nav() {
+  const location = useLocation();
+
+  const links = [
+    { to: "/twentyquestions", label: "20 Questions", live: true },
+    { to: "/garfdle", label: "Garfdle", live: true },
+  ];
+
   return (
-    <ul className="games">
-      <li>
-        <Link to="/twentyquestions">Play 20 Questions with AI Garfield</Link>
-      </li>
-      <li className="comming-soon">
-        <Link to="/garfdle">See if you can guess today's word</Link>
-      </li>
-    </ul>
+    <nav className="topnav">
+      <Link to="/" className="topnav-logo">
+        <span className="topnav-logo-icon">🍝</span>
+        GarfGaming
+      </Link>
+
+      <ul className="topnav-links">
+        {links.map(({ to, label, live }) => (
+          <li key={to}>
+            <Link
+              to={live ? to : "#"}
+              className={[
+                "topnav-link",
+                location.pathname === to ? "active" : "",
+                !live ? "disabled" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              onClick={(e) => !live && e.preventDefault()}
+              title={!live ? "Coming soon" : undefined}
+            >
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
