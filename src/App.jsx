@@ -1,62 +1,142 @@
-import React, { userState } from 'react'
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import GameZone from "./components/Garfdle"
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useLocation,
+  Link,
+} from "react-router-dom";
+import GameZone from "./components/Garfdle";
 import AIGarf from "./components/AIGarf";
 import Nav from "./components/Nav";
 
-export default function App() {
+function AppShell() {
+  const location = useLocation();
+
+  console.log(
+    `%c
+  ██████████████████████████████████
+  ██                              ██
+  ██   /\\_/\\   GARFGAMING         ██
+  ██  ( o.o )  garfield-powered   ██
+  ██   > ^ <   games for all      ██
+  ██  /|   |\\                     ██
+  ██ (_|   |_)  I hate Mondays.   ██
+  ██                              ██
+  ██████████████████████████████████
+`,
+    "color: #f2811d; font-family: monospace; font-size: 11px; line-height: 1.2;",
+  );
+
+  const date = new Date();
+  const isMonday = date.getDay() === 1;
+  const isDev = import.meta.env.DEV;
+
   const storedDateString = localStorage.getItem("date");
   const storedDate = storedDateString ? JSON.parse(storedDateString) : null;
-  const date = new Date();
-  let newDay = false;
-  
-  if(!storedDate || (storedDate.month !== date.getMonth() && storedDate.day !== date.getDate())){
-    newDay = true;
-    localStorage.setItem("date", JSON.stringify({
-      "month" : date.getMonth(),
-      "day" : date.getDate()
-  }));
-  }
-  
-  console.log("new day", newDay)
-
-  // prevent gaming on mondays
-  if (date.getDay() === 1) {
-    return (
-      <div className="app">
-        <div className="monday-message">
-          <img 
-            src="https://scontent-ord5-3.xx.fbcdn.net/v/t39.30808-6/468748758_10161216971540847_8617753216210066912_n.jpg?_nc_cat=106&ccb=1-7&_nc_sid=0b6b33&_nc_ohc=BBhXy3XooMwQ7kNvwEdMJQG&_nc_oc=Adnc6-1UfAAywmvYwfiw0KvQtQKYP957ZgPMdVzHGjUxOgRwxIxBhQsS_AaUu8vEHjwLo_mbx_bkmn9ZLk2cVrNl&_nc_zt=23&_nc_ht=scontent-ord5-3.xx&_nc_gid=rFCan-biWp8xmwh-m_OInw&oh=00_AfttLOUKtBxxh-eHBmxzyCGedMZ-w7PQGr9QcVCiOzSOYQ&oe=69935093" 
-            alt="Monday message" 
-          />
-        </div>
-      </div>
+  if (
+    !storedDate ||
+    storedDate.month !== date.getMonth() ||
+    storedDate.day !== date.getDate()
+  ) {
+    localStorage.setItem(
+      "date",
+      JSON.stringify({ month: date.getMonth(), day: date.getDate() }),
     );
-  } else {
-    return (
-      <div className="app">
-        <header>
-          <h1>GarfGaming</h1>
-          <h3>
-            Building a better gaming experience for garfield lovers around the
-            world
-          </h3>
-        </header>
+  }
 
-        <main>
-          <div>
-            <BrowserRouter>
-              <Nav />
-              <Routes>
-                <Route path="/twentyquestions" element={<AIGarf />} />
-                <Route path="/garfdle" element={<GameZone />} />
-              </Routes>
-            </BrowserRouter>
+  if (isMonday && !isDev) {
+    return (
+      <div className="site-wrapper">
+        <Nav />
+        <main className="monday-screen">
+          <div className="monday-inner">
+            <span className="monday-icon">😾</span>
+            <h1 className="monday-title">It's Monday.</h1>
+            <p className="monday-sub">
+              No gaming on Mondays. Garfield's orders.
+              <br />
+              Come back tomorrow — he'll still be napping.
+            </p>
           </div>
         </main>
-
-        <footer></footer>
+        <footer className="site-footer">
+          <span>© {new Date().getFullYear()} GarfGaming</span>
+          <span className="footer-dot">·</span>
+          <span>Made with lasagna & code</span>
+        </footer>
       </div>
     );
   }
+
+  return (
+    <div className="site-wrapper">
+      <Nav />
+
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <main className="home">
+              <section className="hero">
+                <div className="hero-inner">
+                  <p className="hero-eyebrow">🐱 Welcome to</p>
+                  <h1 className="hero-title">GarfGaming</h1>
+                  <p className="hero-sub">
+                    We be Garfing, we be Gaming
+                  </p>
+                </div>
+                <div className="hero-stripe" aria-hidden="true" />
+              </section>
+
+              <section className="games-section">
+                <h2 className="section-label">Choose Your Game</h2>
+                <div className="game-grid">
+                  <Link to="/twentyquestions" className="game-card">
+                    <div className="game-card-icon">🐱</div>
+                    <div className="game-card-body">
+                      <h3>20 Questions</h3>
+                      <p>
+                        Think of any cartoon character. Garfield will ask 20
+                        questions — then guess hilariously wrong.
+                      </p>
+                      <span className="game-card-cta">Play now →</span>
+                    </div>
+                  </Link>
+
+                  <Link to="/garfdle" className="game-card">
+                    <div className="game-card-icon">🍝</div>
+                    <div className="game-card-body">
+                      <h3>Garfdle</h3>
+                      <p>
+                        Guess the Garfield comic strip word of the day. A new
+                        puzzle every 24 hours.
+                      </p>
+                      <span className="game-card-cta">Play now →</span>
+                    </div>
+                  </Link>
+                </div>
+              </section>
+            </main>
+          }
+        />
+
+        <Route path="/twentyquestions" element={<AIGarf />} />
+        <Route path="/garfdle" element={<GameZone />} />
+      </Routes>
+
+      <footer className="site-footer">
+        <span>© {new Date().getFullYear()} GarfGaming</span>
+        <span className="footer-dot">·</span>
+        <span>Made with lasagna & love</span>
+      </footer>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppShell />
+    </BrowserRouter>
+  );
 }
