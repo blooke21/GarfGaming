@@ -34,6 +34,12 @@ export default function Nav() {
             </Link>
           </li>
         ))}
+        <li>
+          {/* Plain <a>: Brawl is a static page outside the React router */}
+          <a href="/brawl/" className="topnav-link">
+            Pokémon Brawl
+          </a>
+        </li>
       </ul>
     </nav>
   );
