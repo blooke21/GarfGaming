@@ -124,6 +124,18 @@ function AppShell() {
                       <span className="game-card-cta">Play now →</span>
                     </div>
                   </Link>
+                  {/* Plain <a>: Brawl is a static page in public/brawl, outside the React router */}
+                  <a href="/brawl/" className="game-card">
+                    <div className="game-card-icon">⚔️</div>
+                    <div className="game-card-body">
+                      <h3>Pokémon Brawl</h3>
+                      <p>
+                        Upload two teams and watch them auto-battle. Same two
+                        teams, same result, every time.
+                      </p>
+                      <span className="game-card-cta">Play now →</span>
+                    </div>
+                  </a>
                 </div>
               </section>
             </main>

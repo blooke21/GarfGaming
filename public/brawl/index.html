@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon Brawl</title>
+<script>
+  // GarfGaming is closed on Mondays: send visitors to the Monday screen (skipped on localhost for testing).
+  if (new Date().getDay() === 1 && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) location.replace("/");
+</script>
+<style>
+  :root {
+    --bg: #f4f1ea; --panel: #fffdf8; --ink: #23211c; --muted: #6d6758; --line: #ddd6c6;
+    --accent: #e8590c; --accent-ink: #fff; --good: #2f9e44; --warn: #f08c00; --bad: #e03131;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1a17; --panel: #25231f; --ink: #f1ede4; --muted: #a59f90; --line: #3a372f; --accent: #ff7a2e; --bad: #ff6b6b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { margin: 0 0 4px; font-size: 2rem; letter-spacing: -0.02em; }
+  .back { display: inline-block; margin-bottom: 12px; color: var(--accent); text-decoration: none; font-weight: 600; }
+  .lede { margin: 0 0 24px; color: var(--muted); }
+  code { font-size: 0.9em; background: var(--line); padding: 1px 5px; border-radius: 4px; }
+  .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .slots { grid-template-columns: 1fr; } }
+  .slot { background: var(--panel); border: 2px dashed var(--line); border-radius: 12px; padding: 16px; min-height: 180px; }
+  .slot.ready { border-style: solid; border-color: var(--good); }
+  .slot.dragging { border-color: var(--accent); }
+  .slot h2 { margin: 0 0 8px; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .slot label.pick { display: inline-block; cursor: pointer; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); }
+  .slot input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .slot input[type=file]:focus-visible + label.pick { outline: 2px solid var(--accent); }
+  .trainer { font-weight: 700; font-size: 1.2rem; margin: 12px 0 6px; }
+  .team { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mon { width: 76px; text-align: center; font-size: 0.75rem; }
+  .mon img { width: 64px; height: 64px; object-fit: contain; display: block; margin: 0 auto; }
+  .error { color: var(--bad); margin-top: 12px; font-weight: 600; }
+  .fight { display: block; margin: 24px auto; font-size: 1.4rem; font-weight: 800; padding: 12px 40px; border: 0; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  .fight:disabled { opacity: 0.4; cursor: not-allowed; }
+  .banner { text-align: center; font-size: 1.6rem; font-weight: 800; padding: 16px; border-radius: 12px; background: var(--panel); border: 2px solid var(--accent); }
+  .stage { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 16px 0; }
+  .vs { font-weight: 800; color: var(--muted); }
+  .active { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; min-width: 0; }
+  .active img { width: 96px; height: 96px; object-fit: contain; }
+  .active .name { font-weight: 700; overflow-wrap: anywhere; }
+  .hpbar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin-top: 6px; }
+  .hpbar div { height: 100%; background: var(--good); transition: width 0.3s; }
+  .hpbar div.mid { background: var(--warn); }
+  .hpbar div.low { background: var(--bad); }
+  .hptext { font-size: 0.8rem; color: var(--muted); }
+  .controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .controls button { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  ol.log { list-style: none; padding: 0; margin: 12px 0 0; max-height: 420px; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  ol.log li { padding: 6px 12px; border-bottom: 1px solid var(--line); }
+  ol.log li:last-child { border-bottom: 0; }
+  ol.log li.turn { font-size: 0.75rem; color: var(--muted); padding-top: 10px; border-bottom: 0; }
+  ol.log li.event { font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">← GarfGaming</a>
+  <h1>Pokémon Brawl</h1>
+  <p class="lede">Each player exports their team with <code>python pokemon_team.py export --name YOU</code> and drops the file in a slot. Then fight!</p>
+
+  <div class="slots">
+    <section class="slot" data-slot="0"><h2>Player 1</h2>
+      <input type="file" id="file0" accept=".json,application/json"><label class="pick" for="file0">Choose team file…</label>
+      <div class="body"></div></section>
+    <section class="slot" data-slot="1"><h2>Player 2</h2>
+      <input type="file" id="file1" accept=".json,application/json"><label class="pick" for="file1">Choose team file…</label>
+      <div class="body"></div></section>
+  </div>
+
+  <button class="fight" id="fight" disabled>Fight!</button>
+  <p class="error" id="load-error" hidden></p>
+
+  <section id="results" hidden>
+    <div class="banner" id="banner"></div>
+    <div class="stage">
+      <div class="active" id="active0"></div>
+      <div class="vs">VS</div>
+      <div class="active" id="active1"></div>
+    </div>
+    <div class="controls"><span id="turn-label"></span><button id="skip">Skip</button></div>
+    <ol class="log" id="log" aria-live="polite"></ol>
+  </section>
+</main>
+
+<script type="module">
+import { battle, mulberry32, parseUpload, seedFrom } from "./engine.js";
+
+const ART = (n) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${n}.png`;
+const STEP_MS = 600;
+const slots = [null, null];
+let speciesPromise = null;
+let replayTimer = null;
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+function loadSpecies() {
+  speciesPromise ??= fetch("species-stats.json").then((response) => {
+    if (!response.ok) throw new Error(`Couldn't load species-stats.json (${response.status}).`);
+    return response.json();
+  });
+  return speciesPromise;
+}
+
+function monCard(fighter) {
+  return el("div", { className: "mon" },
+    el("img", { src: ART(fighter.number), alt: fighter.name, loading: "lazy" }),
+    el("div", {}, fighter.name), el("div", {}, `Lv. ${fighter.level}`));
+}
+
+async function readSlot(index, file) {
+  const section = document.querySelector(`.slot[data-slot="${index}"]`);
+  const body = section.querySelector(".body");
+  slots[index] = null;
+  section.classList.remove("ready");
+  body.replaceChildren();
+  try {
+    const text = await file.text();
+    const parsed = parseUpload(text, await loadSpecies());
+    slots[index] = { text, ...parsed };
+    section.classList.add("ready");
+    body.append(el("div", { className: "trainer" }, parsed.trainer), el("div", { className: "team" }, ...parsed.team.map(monCard)));
+  } catch (error) {
+    body.append(el("p", { className: "error" }, `${file.name}: ${error.message}`));
+  }
+  $("fight").disabled = !(slots[0] && slots[1]);
+}
+
+document.querySelectorAll(".slot").forEach((section) => {
+  const index = Number(section.dataset.slot);
+  section.querySelector("input").addEventListener("change", (event) => {
+    if (event.target.files[0]) readSlot(index, event.target.files[0]);
+    event.target.value = "";
+  });
+  section.addEventListener("dragover", (event) => { event.preventDefault(); section.classList.add("dragging"); });
+  section.addEventListener("dragleave", () => section.classList.remove("dragging"));
+  section.addEventListener("drop", (event) => {
+    event.preventDefault();
+    section.classList.remove("dragging");
+    if (event.dataTransfer.files[0]) readSlot(index, event.dataTransfer.files[0]);
+  });
+});
+
+function effectText(line) {
+  if (line.effectiveness === 0) return ` It doesn't affect ${line.defender}...`;
+  if (line.effectiveness > 1) return " It's super effective!";
+  if (line.effectiveness < 1) return " It's not very effective...";
+  return "";
+}
+
+function lineText(line) {
+  if (line.effectiveness === 0) return `${line.attacker} used ${capitalize(line.type)}!${effectText(line)}`;
+  return `${line.attacker} used ${capitalize(line.type)}!${line.crit ? " A critical hit!" : ""}${effectText(line)} ${line.damage} damage.` +
+    (line.fainted ? ` ${line.defender} fainted.` : "");
+}
+
+function drawActive(index, fighter) {
+  const box = $(`active${index}`);
+  if (!fighter) { box.replaceChildren(el("div", { className: "name" }, "No Pokémon left")); return; }
+  const percent = Math.max(0, Math.round((fighter.hp / fighter.stats.hp) * 100));
+  const bar = el("div", { className: percent <= 20 ? "low" : percent <= 50 ? "mid" : "" });
+  bar.style.width = `${percent}%`;
+  box.replaceChildren(
+    el("img", { src: ART(fighter.number), alt: fighter.name }),
+    el("div", { className: "name" }, `${fighter.name} Lv. ${fighter.level}`),
+    el("div", { className: "hpbar" }, bar),
+    el("div", { className: "hptext" }, `${fighter.hp} / ${fighter.stats.hp} HP`));
+}
+
+// Turns the engine's log into the lines shown on the page, with send-outs and the ending added, plus the HP after each line.
+function buildReplay(result, teams, trainers) {
+  const fighters = teams.map((team) => team.map((f) => ({ ...f })));
+  const active = [0, 0];
+  const steps = [];
+  let lastTurn = 0;
+  const snapshot = () => [fighters[0][active[0]], fighters[1][active[1]]].map((f) => f && { ...f });
+  const sendOuts = [`${trainers[0]} sent out ${fighters[0][0].name}!`, `${trainers[1]} sent out ${fighters[1][0].name}!`];
+  steps.push({ text: sendOuts.join(" "), kind: "event", turn: 0, view: snapshot() });
+  for (const line of result.log) {
+    if (line.turn !== lastTurn) {
+      for (const side of [0, 1]) {
+        if (fighters[side][active[side]]?.hp === 0) {
+          active[side]++;
+          const next = fighters[side][active[side]];
+          if (next) steps.push({ text: `${trainers[side]} sent out ${next.name}!`, kind: "event", turn: line.turn, view: snapshot() });
+        }
+      }
+      steps.push({ text: `Turn ${line.turn}`, kind: "turn", turn: line.turn, view: null });
+      lastTurn = line.turn;
+    }
+    const defender = fighters[line.side === "A" ? 1 : 0][active[line.side === "A" ? 1 : 0]];
+    defender.hp = Math.max(0, defender.hp - line.damage);
+    steps.push({ text: lineText(line), kind: "", turn: line.turn, view: snapshot() });
+  }
+  const ending = result.winner === "draw"
+    ? `Turn ${result.turns}: time's up! Nobody could finish it. It's a draw.`
+    : `${trainers[result.winner === "A" ? 0 : 1]} wins!`;
+  steps.push({ text: ending, kind: "event", turn: result.turns, view: null });
+  return steps;
+}
+
+function showStep(step) {
+  $("log").append(el("li", { className: step.kind }, step.text));
+  $("log").scrollTop = $("log").scrollHeight;
+  if (step.turn) $("turn-label").textContent = `Turn ${step.turn}`;
+  if (step.view) step.view.forEach((fighter, index) => drawActive(index, fighter));
+}
+
+function replay(steps) {
+  clearInterval(replayTimer);
+  let next = 0;
+  $("skip").hidden = false;
+  const finish = () => {
+    clearInterval(replayTimer);
+    $("skip").hidden = true;
+  };
+  const tick = () => {
+    showStep(steps[next++]);
+    if (next >= steps.length) finish();
+  };
+  $("skip").onclick = () => {
+    while (next < steps.length) showStep(steps[next++]);
+    finish();
+  };
+  tick();
+  replayTimer = setInterval(tick, STEP_MS);
+}
+
+$("fight").addEventListener("click", async () => {
+  $("load-error").hidden = true;
+  try {
+    await loadSpecies();
+  } catch (error) {
+    $("load-error").textContent = error.message;
+    $("load-error").hidden = false;
+    return;
+  }
+  const [one, two] = slots;
+  const result = battle(one.team, two.team, mulberry32(seedFrom(one.text, two.text)));
+  const trainers = [one.trainer, two.trainer];
+  $("banner").textContent = result.winner === "draw" ? "Draw!" : `${trainers[result.winner === "A" ? 0 : 1]} wins!`;
+  $("log").replaceChildren();
+  $("results").hidden = false;
+  replay(buildReplay(result, [one.team, two.team], trainers));
+  $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+loadSpecies().catch((error) => {
+  $("load-error").textContent = `${error.message} Serve this folder over http(s); opening the file straight from disk won't work.`;
+  $("load-error").hidden = false;
+});
+</script>
+</body>
+</html>
