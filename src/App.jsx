@@ -57,6 +57,16 @@ function AppShell() {
               <br />
               Come back tomorrow — he'll still be napping.
             </p>
+            {/* Browsers only allow autoplay when muted; controls let visitors unmute */}
+            <video
+              className="monday-video"
+              src="/monday.mp4"
+              autoPlay
+              muted
+              loop
+              playsInline
+              controls
+            />
           </div>
         </main>
         <footer className="site-footer">
