@@ -307,3 +307,13 @@ input:focus { outline: 2px solid var(--orange); border-color: transparent; }
   .game-grid { grid-template-columns: 1fr; }
   .hero-title { letter-spacing: 2px; }
 }
+/* Monday closed screen */
+.monday-video {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 70vh;
+  margin: 24px auto 0;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(2, 6, 23, 0.6);
+}
